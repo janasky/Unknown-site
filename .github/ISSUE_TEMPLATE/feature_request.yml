@@ -1,0 +1,23 @@
+name: 想要个功能 / 提个建议
+description: 缺条命令、某个命令用着别扭、官网或文档需要改
+title: "[建议] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 你想要什么
+      description: 一句话说清；能写成「命令名 + 参数」更好
+      placeholder: 想要一条 `update`，能自己检查新版本
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 为什么需要
+      description: 现在是怎么绕过去的，绕起来有多麻烦
+  - type: textarea
+    id: how
+    attributes:
+      label: 你希望它长什么样（可留空）
+      description: 用法、输出样式、失败时怎么提示
