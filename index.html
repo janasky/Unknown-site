@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unknown 2.28.0 · 一个由 AI 写的命令行控制台</title>
+<style>
+  :root{
+    --bg:#07090b; --panel:#0d1117; --panel2:#111823; --line:#1d2632;
+    --fg:#d7dfe7; --dim:#8b929b; --cyan:#3ddbd9; --green:#5ce07a;
+    --amber:#f2c14e; --red:#ff6b6b; --mono:"Cascadia Code","JetBrains Mono",Consolas,"SF Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--cyan);text-decoration:none}
+  ::selection{background:rgba(61,219,217,.28)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  /* 顶栏 */
+  header{position:sticky;top:0;z-index:30;background:rgba(7,9,11,.82);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:16px;height:56px;font-family:var(--mono);font-size:13px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+  .brand{font-weight:700;letter-spacing:.18em;color:#fff}
+  .tag{color:var(--dim)}
+  .bar nav{margin-left:auto;display:flex;gap:18px;font-size:13px}
+  .bar nav a{color:var(--dim)}
+  .bar nav a:hover{color:var(--cyan)}
+  @media(max-width:640px){.bar nav{display:none}}
+  /* Hero */
+  .hero{padding:72px 0 56px;position:relative}
+  body{position:relative}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(50% 42% at 18% 0%,rgba(61,219,217,.09),transparent 72%),
+      radial-gradient(42% 34% at 84% 2%,rgba(92,224,122,.06),transparent 72%)}
+  header,main,footer{position:relative;z-index:1}
+  pre.banner{background:none;border:0;padding:0;border-radius:0;font-family:var(--mono);color:var(--cyan);white-space:pre;font-size:13px;
+    line-height:1.35;margin:0 0 26px;text-shadow:0 0 18px rgba(61,219,217,.35)}
+  @media(max-width:520px){.banner{font-size:9px}}
+  h1{font-size:clamp(30px,5.2vw,54px);line-height:1.15;margin:0 0 18px;letter-spacing:-.02em}
+  h1 em{font-style:normal;color:var(--cyan)}
+  .lede{color:var(--dim);max-width:640px;font-size:16px;line-height:1.9;margin:0 0 30px}
+  .btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:34px}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;
+    padding:11px 20px;border-radius:8px;text-decoration:none;
+    border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+  .btn.primary{border-color:rgba(61,219,217,.5);background:rgba(61,219,217,.09);color:var(--cyan)}
+  .btn:hover{border-color:var(--cyan)}
+  .btn.dl{border-color:rgba(92,224,122,.5);background:rgba(92,224,122,.1);color:var(--green)}
+  .btn.dl:hover{border-color:var(--green)}
+  .dlbox{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:0 0 16px}
+  .dlbox .n{font-family:var(--mono);font-size:13.5px;color:#fff}
+  .dlbox .m{font-size:12.5px;color:var(--dim);margin-top:6px;line-height:1.7}
+  .dlbox .pick{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+    padding:2px 7px;border-radius:5px;margin-left:8px;vertical-align:1px}
+  .pick.rec{color:var(--green);border:1px solid rgba(92,224,122,.45);background:rgba(92,224,122,.09)}
+  .pick.any{color:var(--dim);border:1px solid var(--line)}
+  .shalab{color:var(--cyan);letter-spacing:.06em;font-family:var(--mono);font-size:11.5px}
+  .sha{font-family:var(--mono);font-size:11px;color:var(--dim);word-break:break-all;user-select:all}
+  .cpy{font-family:var(--mono);font-size:11px;color:var(--cyan);background:none;border:1px solid var(--line);
+    border-radius:6px;padding:2px 8px;margin-left:6px;cursor:pointer}
+  .cpy:hover{border-color:var(--cyan)}
+  .stats{display:flex;gap:34px;flex-wrap:wrap;font-family:var(--mono)}
+  .stat b{display:block;font-size:26px;color:#fff;letter-spacing:-.02em}
+  .stat span{font-size:12px;color:var(--dim);letter-spacing:.08em}
+  /* 版面 */
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  .eyebrow{font-family:var(--mono);font-size:12px;color:var(--cyan);letter-spacing:.2em;margin:0 0 12px}
+  h2{font-size:clamp(22px,3vw,32px);margin:0 0 26px;letter-spacing:-.01em}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+  .card h3{margin:0 0 10px;font-size:16px}
+  .card h3 .k{font-family:var(--mono);color:var(--cyan);font-size:12px;margin-right:8px}
+  .card p{margin:0;color:var(--dim);font-size:14px;line-height:1.8}
+  /* 命令浏览器 */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{font-family:var(--mono);font-size:12px;padding:7px 13px;border-radius:999px;
+    border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer}
+  .tab.on{color:var(--cyan);border-color:rgba(61,219,217,.55);background:rgba(61,219,217,.08)}
+  .search{width:100%;margin:0 0 18px;padding:12px 14px;border-radius:9px;
+    border:1px solid var(--line);background:var(--panel);color:var(--fg);
+    font-family:var(--mono);font-size:13px;outline:none}
+  .search:focus{border-color:var(--cyan)}
+  .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;
+    max-height:560px;overflow:auto;padding-right:6px}
+  .row{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:11px 14px}
+  .row .name{font-family:var(--mono);font-size:13px;color:var(--green)}
+  .row .desc{font-size:12.5px;color:var(--dim);margin-top:5px;line-height:1.6}
+  .empty{color:var(--dim);font-family:var(--mono);font-size:13px;padding:20px 0}
+  /* 时间线 */
+  .tl{border-left:2px solid var(--line);margin-left:8px;padding-left:22px;display:grid;gap:20px}
+  .tl .v{font-family:var(--mono);color:var(--cyan);font-size:13px}
+  .tl .t{font-size:15px;margin:4px 0 3px}
+  .tl .s{color:var(--dim);font-size:13px;line-height:1.7}
+  /* 代码 */
+  pre{background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    padding:16px 18px;overflow:auto;font-family:var(--mono);font-size:12.5px;
+    line-height:1.75;color:#c9d4e0;margin:0 0 14px}
+  pre .c{color:#5d6d7e}
+  pre .y{color:var(--amber)}
+  /* 页脚 */
+  footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--dim);font-size:12.5px}
+  footer .line{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-family:var(--mono)}
+  .ai{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+    border:1px solid rgba(92,224,122,.35);color:var(--green);background:rgba(92,224,122,.07);font-size:11px}
+  .note{margin-top:12px;line-height:1.9}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <span class="dot"></span>
+  <span class="brand">UNKNOWN</span>
+  <span class="tag">Unknown / 2.28.0</span>
+  <nav>
+    <a href="#what">是什么</a><a href="#cmds">命令</a>
+    <a href="#time">版本线</a><a href="#start">上手</a>
+    <a href="#film">宣传片</a><a href="#download">下载</a>
+    <a href="#repo">源码</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <pre class="banner">  +---------------------------------------------+
+  |                                             |
+  |   U N K N O W N                             |
+  |                C O N S O L E                |
+  |                                             |
+  +---------------------------------------------+</pre>
+  <h1>一个跑在终端里的<em>小宇宙</em>，<br>命令由 AI 一条条写出来。</h1>
+  <p class="lede">
+    从一个只能 <code>cd</code> / <code>ls</code> 的玩具壳子，长成 <b>217 条命令</b> 的实用控制台：
+    文件、文本、系统、网络、时间、生活计算，每个分类都真正能干活。全部纯 Python 标准库，
+    能打包成单个 <code>Unknown.exe</code>，也能用启动更快的文件夹版，或者直接拿源码跑。
+  </p>
+  <div class="btns">
+    <button class="btn primary" onclick="go('#cmds')">看看它能干什么 →</button>
+    <a class="btn dl" href="https://github.com/janasky/Unknown-site/releases/download/site-2.28.0/Unknown-2.28.0.exe" download="Unknown.exe">⬇ 下载 exe <span style="opacity:.65">10.4 MB</span></a>
+    <button class="btn" onclick="go('#start')">怎么跑起来</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>217</b><span>COMMANDS</span></div>
+    <div class="stat"><b>13</b><span>ALIASES</span></div>
+    <div class="stat"><b>147</b><span>VERSIONS</span></div>
+    <div class="stat"><b>0</b><span>DEPENDENCIES</span></div>
+  </div>
+</div>
+
+<section id="what"><div class="wrap">
+  <p class="eyebrow">WHAT IT IS</p>
+  <h2>不是玩具，是一个真能上手的命令行工具</h2>
+  <div class="cards">
+    <div class="card"><h3><span class="k">01</span>原生终端体验</h3>
+      <p>彩色输出、Tab 补全命令与文件名、↑↓ 翻历史、<code>;</code> 串多条命令、<code>&gt;</code> 写文件、<code>&gt;&gt;</code> 追加，用起来像 shell 而不是表单。</p></div>
+    <div class="card"><h3><span class="k">02</span>一个 exe 走天下</h3>
+      <p>PyInstaller 打包成单文件 <code>Unknown.exe</code>，无需装 Python；也保留了源码运行方式和 <code>.uks</code> 脚本批处理。</p></div>
+    <div class="card"><h3><span class="k">03</span>网络那部分是真的</h3>
+      <p>TCP 探测、ICMP、tracert、DNS 记录、ARP/路由表、局域网扫描、MTU 探测、Wake-on-LAN、SNTP 校时，都走系统真实接口。</p></div>
+    <div class="card"><h3><span class="k">04</span>输出是给人看的</h3>
+      <p>体积排行画条形图、内存占用画进度条、目录树、十六进制视图、CSV 表格化——结果不是一堆原始字段。</p></div>
+    <div class="card"><h3><span class="k">05</span>还管生活琐事</h3>
+      <p>房贷月供、个税速算、复利定投、BMI、小费分账、星座生肖、周数天数换算，几十条小命令随手就用。</p></div>
+    <div class="card"><h3><span class="k">06</span>自己发布网页</h3>
+      <p><code>serve</code> 把目录挂成 GitHub 风格的文件页，网址可以用 <code>/docs</code> 这样自己指定、重复的会被拒绝；手机连同一 Wi-Fi 就能开，<code>-bg</code> 后台常驻、<code>serve stop</code> 收工。</p></div>
+    <div class="card"><h3><span class="k">07</span>命令自己造</h3>
+      <p><code>alias ll=ls -la</code> 起个顺手的名字，<code>function hello(who) {say 你好 $who}</code> 括号里声明参数、花括号包住函数体，<code>$who</code> 直接引用，也认 <code>$1..$9</code>，存盘不丢；<code>function export all</code> 导出成 function.json，发给别人 <code>function import</code> 就能用；<code>ord -num 65</code> 还能倒着查字符；<code>function export 别人.json -export-function=名</code> 从整包里挑一个。</p></div>
+    <div class="card"><h3><span class="k">08</span>扩展用 .ukp，不用写 Python</h3>
+      <p>想做一条全新的命令不必改主程序：写一个 <code>.ukp</code> 丢进 exe 旁边的 <code>plugins</code> 目录，文件里一个 <code>func 名字(参数):</code> 就是一条命令，下面缩进写命令，跟脚本一个语法，还支持 <code>f"你好，{名字}"</code>。<span style="color:#9be7a3">每次进控制台都不会自动加载</span>，哪怕上次用过也一样，要 <code>plugin import 文件</code> 当场启用（本次会话有效）。新建 <code>plugin new 名字</code> 直接给一份 .ukp 模板、看上没上 <code>plugin list</code>、导出 <code>plugin export 名字 给他.ukp</code>、只停用 <code>plugin del 名字 -function</code>、连文件删 <code>plugin del 名字 -file</code>；启动时只提醒一句「扩展没自动加载：xxx」，不偷偷加命令。</p></div>
+    <div class="card"><h3><span class="k">09</span>下载是能真用的</h3>
+      <p><code>download</code> 支持失败自动重试、断点续传（断在半截会留 <code>.part</code>，再跑同一条命令接着下）、<code>-m</code> 一次下好几个网址，<code>-r</code> 改重试次数、<code>-t</code> 改超时；网址带不带引号都认，只给网址就按原名保存。压缩包那组 <code>zip / unzip / tar / untar</code> 的竖线参数也修好了，之前会被当成管道拆掉。</p></div>
+    <div class="card"><h3><span class="k">10</span>一句话就把文件开起来</h3>
+      <p><code>start 笔记.txt</code> 交给系统默认程序：txt 开记事本、docx 开 Word、png 开看图、给个目录就直接开资源管理器；文件还没建就 <code>start -new 日记.txt</code> 先建空的再打开。顺手把 <code>exit</code> 在输入行里的颜色改成品红加粗——普通命令是青色，打 <code>exit</code> 一眼就知道这条是退出，<code>quit</code> 同色；退出时那句「已退出 Unknown」也是黄色粗体。</p></div>
+  </div>
+</div></section>
+
+<section id="cmds"><div class="wrap">
+  <p class="eyebrow">COMMAND EXPLORER</p>
+  <h2>217 条命令，按分类摊开</h2>
+  <div class="tabs" id="tabs"></div>
+  <input class="search" id="q" placeholder="搜索命令或关键词，例如 serve / 压缩 / DNS">
+  <div class="list" id="list"></div>
+  <div class="empty" id="empty" style="display:none">没有匹配的命令，换个关键词试试。</div>
+</div></section>
+
+<section id="time"><div class="wrap">
+  <p class="eyebrow">VERSION LINE</p>
+  <h2>从 1.0 到 2.28.0，147 个版本点</h2>
+  <p style="color:#8b929b;font-size:13px;margin:-4px 0 18px 2px">版本号 x.y.z：<b style="color:#3ddbd9">x+1</b> 大版本更新 · <b style="color:#3ddbd9">y+1</b> 大内容更新 · <b style="color:#3ddbd9">z+1</b> 小修或少量命令</p>
+  <div class="tl">
+    <div><div class="v">1.0</div><div class="t">起步</div>
+      <div class="s">cd / ls / read / write / help，十几个基础命令的玩具壳子。</div></div>
+    <div><div class="v">1.01 – 1.29</div><div class="t">第一轮扩容</div>
+      <div class="s">netdiag / proc / task / printer / zipinfo，开始有“系统感”。</div></div>
+    <div><div class="v">1.30 – 1.32</div><div class="t">重构</div>
+      <div class="s">helps.py 全部函数并入 main.py；历史不再落盘；兼容 PyInstaller 打包路径。</div></div>
+    <div><div class="v">1.33 – 1.72</div><div class="t">批量化长身体</div>
+      <div class="s">文本处理、编码转换、配色与主题、进程/硬件/磁盘、DPI、tracert、IPv6……一条条写进去。</div></div>
+    <div><div class="v">1.73 – 1.92</div><div class="t">网络与计算</div>
+      <div class="s">MTU 探测、魔术包唤醒、SNTP 校时、子网计算、响应头、JWT、单位换算、房贷个税复利。</div></div>
+    <div><div class="v">1.93 – 2.0.0</div><div class="t">收尾</div>
+      <div class="s">文件类型嗅探、.env 查看、崩溃转储、端口明细、体积图、系统快照、代理体检；help 改为分组，增加 about。</div></div>
+    <div><div class="v">2.1.0</div><div class="t">自定义网址</div>
+      <div class="s">serve 可以自己指定网址路径，重复的路径直接拒绝；新增 morse、banner、ipcalc、matrix、prime、cron 六条命令。</div></div>
+    <div><div class="v">2.2.0 – 2.28.0</div><div class="t">命令自己造</div>
+      <div class="s">alias 可以带参数，新增 function 命令把一串命令收成一个函数，靠 .unknown_func 存盘；2.2.1 起可写 <code>hello(who) {…}</code>，括号里声明参数名、花括号内分号不被拆开；2.2.2 起 morse 遇到中文会提示改用拼音；2.2.3 起新增 ord 查字符编码；2.2.4 起 function 能导出成 function.json 再导入；2.2.5 起 ord -num 可反查码值对应的字符；2.2.6 起能从别人的 json 里只挑一个函数导出。</div></div>
+      <div><div class="v">2.3.0</div><div class="t">串起来用</div>
+      <div class="s">新增管道 <code>a | b</code>，把上一条的输出直接喂给 grep / head / tail / wc / sort / uniq / words；新增 <code>cfg</code> 把默认城市、网络超时存进 .unknown_cfg，重启也记得；<code>run</code> 碰删除、格式化、关机这类命令要加 <code>-y</code> 才真执行；官网下载区多了 SHA-256 校验值。</div></div>
+      <div><div class="v">2.28.0</div><div class="t">脚本像门小语言</div>
+      <div class="s"><code>.uks</code> 现在能算能判断：<code>set</code> 存变量、<code>let n = $a + 3 * 2</code> 真的算数、<code>set x = (ls)</code> 把命令输出抓回来、<code>foreach f in (ls) { … }</code> 逐条处理（也能 <code>foreach f in (call 函数)</code>）、<code>loop { … break }</code> 无限循环、<code>try / catch</code> 接住报错、<code>if / else if / else</code> 多分支；字符串还有 <code>len / upper / lower / sub / rep / cat</code>；还能 <code>func 名字(参数) { … }</code> 自己写函数、<code>return</code> 返值、<code>call</code> 调用，变量名参数名都可以直接用中文；条件能用 <code>且 / 或</code>（and / or）连起来并套括号、能 <code>不 / not / !</code> 取反、能用 <code>in</code> 判断包含，函数参数可带默认值 <code>b = 5</code>，<code>foreach i in 1..5</code> 直接数范围，循环里自带 <code>$序号</code>，脚本还能接命令行参数 <code>$arg1</code>，<code>set x = (call 函数 1 2)</code> 直接接返回值，<code>import 别的.uks</code> 借别人写好的函数；新增 <code>uks</code> 命令随时查语法；<code>download</code> 的网址可以带引号，只给网址就按原名存（217 条命令、347 条用例一键回归）</div></div>
+  </div>
+</div></section>
+
+<section id="film"><div class="wrap">
+  <p class="eyebrow">PROMO</p>
+  <h2>72 秒看完它长什么样</h2>
+  <p style="color:var(--dim);font-size:14px;line-height:1.9;margin:0 0 18px">
+    没有录屏、没有剪辑软件：每一帧都是 Python 画出来再用 ffmpeg 编码，BGM 也是代码合成的（128 BPM）。
+  </p>
+  <video controls preload="metadata" playsinline
+         style="width:100%;max-width:960px;border:1px solid var(--line);border-radius:12px;background:#000">
+    <source src="Unknown%E5%AE%A3%E4%BC%A0%E7%89%87.mp4" type="video/mp4">
+    你的浏览器不支持 video 标签，直接打开同目录的 Unknown%E5%AE%A3%E4%BC%A0%E7%89%87.mp4 也能看。
+  </video>
+</div></section>
+
+<section id="start"><div class="wrap">
+  <p class="eyebrow">QUICK START</p>
+  <h2>三种跑法，任选</h2>
+  <div id="download">
+    <div class="dlbox">
+      <div>
+        <div class="n">Unknown.exe <span class="pick rec">推荐 · 单文件</span></div>
+        <div class="m">10.4 MB · Windows 10 / 11 · 免安装，双击直接用<br>
+          一个文件搞定，不需要装 Python，也不写注册表；想带走就拷这一个文件。<br>
+          <span class="shalab">SHA-256</span> <span class="sha" id="sha">2d2bf50392a61c1969570ef082b2c9d9005e85f60d5170fa5ecd4de702047d02</span>
+          <button class="cpy" id="copysha" type="button">复制</button>
+        </div>
+      </div>
+      <a class="btn dl" href="https://github.com/janasky/Unknown-site/releases/download/site-2.28.0/Unknown-2.28.0.exe" download="Unknown.exe">⬇ 下载 exe</a>
+    </div>
+
+    <div class="dlbox">
+      <div>
+        <div class="n">Unknown 快启版.zip <span class="pick any">启动快 4 倍</span></div>
+        <div class="m">10.3 MB · 文件夹版：解压后是 Unknown.exe + _internal 一整个文件夹<br>
+          不用每次把自己解包一遍，热启动约 180ms（单文件约 750ms）；两个文件必须放一起，别把 exe 单独拖出来。
+        </div>
+      </div>
+      <a class="btn dl" href="https://github.com/janasky/Unknown-site/releases/download/site-2.28.0/Unknown-2.28.0-fast.zip" download="Unknown快启版.zip">⬇ 下载快启版</a>
+    </div>
+
+    <div class="dlbox">
+      <div>
+        <div class="n">Unknown 源码包.zip <span class="pick any">要 Python 3.13</span></div>
+        <div class="m">156 KB · 只有 .uk 启动器和几个 py，改了代码立刻生效<br>
+          解压后 <code>python Unknown.uk</code> 就跑；想改命令、加命令，拿这个最方便。
+        </div>
+      </div>
+      <a class="btn dl" href="https://github.com/janasky/Unknown-site/releases/download/site-2.28.0/Unknown-2.28.0-src.zip" download="Unknown源码包.zip">⬇ 下载源码包</a>
+    </div>
+  </div>
+  <pre><span class="c"># 1. 双击运行（推荐）</span>
+Unknown.bat        <span class="c"># 有 exe 就直接跑 exe</span>
+
+<span class="c"># 2. 直接跑打包好的控制台</span>
+Unknown.exe
+
+<span class="c"># 3. 源码运行（需要 Python 3.13）</span>
+python Unknown.uk
+
+<span class="c"># 执行一段脚本（一行一条命令）</span>
+Unknown.exe 示例脚本.uks</pre>
+  <pre><span class="c"># 进了控制台之后</span>
+help                 <span class="c"># 分组总览</span>
+help -g=网络         <span class="c"># 只看网络那组</span>
+help serve           <span class="c"># 单条用法</span>
+serve .. /docs -bg  <span class="c"># 上一层目录发布到 /docs，后台常驻</span>
+serve stop          <span class="c"># 收工</span></pre>
+</div></section>
+
+<section id="repo"><div class="wrap">
+  <p class="eyebrow">SOURCE &amp; HISTORY</p>
+  <h2>成品都在公网上，源码只在本机</h2>
+  <div class="note">公网地址：<b>https://janasky.github.io/Unknown-site/</b><br>别人打开这个地址就能看介绍、看宣传片、下 exe；页面本身和宣传片在仓库里，exe 和两个 zip 当 Release 附件放，不占仓库体积。</div>
+  <div class="dlbox">
+    <div>
+      <div class="n">源码 <span class="pick any">git</span></div>
+      <div class="m">源码仓库是私有的，不对外开放；这个页面所在的 <code>Unknown-site</code> 仓库里只有页面和每一版的成品。<br>想看代码就下源码包：<code>Unknown-2.28.0-src.zip</code> 里是 <code>main.py</code> / <code>unknown_extra.py</code> / <code>unknown_lineedit.py</code> / <code>unknown_core.py</code> 全套，解压后 <code>python Unknown.uk</code> 直接跑。
+      </div>
+    </div>
+    <a class="btn dl" href="https://github.com/janasky/Unknown-site" target="_blank" rel="noopener">打开站点仓库 ↗</a>
+  </div>
+  <div class="dlbox">
+    <div>
+      <div class="n">Releases <span class="pick rec">每版一个</span></div>
+      <div class="m">每个版本一个 Release，附件是 <code>Unknown-2.28.0.exe</code>（单文件）、
+        <code>Unknown-2.28.0-fast.zip</code>（快启版）、<code>Unknown-2.28.0-src.zip</code>（源码包）和宣传片；
+        想回退老版本、或者只想拿某个版本的 exe，从这里取。<br>
+        本页三个下载按钮直接指向这个公开仓库的 Release 附件，点了就下，不用登录。
+      </div>
+    </div>
+    <a class="btn dl" href="https://github.com/janasky/Unknown-site/releases" target="_blank" rel="noopener">看所有版本 ↗</a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="line">
+    <span class="brand">UNKNOWN</span>
+    <span class="tag">2.28.0</span>
+    <span class="ai">◆ 全站由 AI 生成</span>
+    <a href="https://github.com/janasky/Unknown-site" target="_blank" rel="noopener" style="color:var(--dim)">源码仓库</a>
+    <a href="https://github.com/janasky/Unknown-site/releases" target="_blank" rel="noopener" style="color:var(--dim)">Releases</a>
+  </div>
+  <div class="note">
+    这个网站、它介绍的控制台代码、以及配套视频，都是 AI 从零写出来的：
+    代码由 AI 逐条追加命令并每步编译校验，页面由 AI 手写 HTML/CSS/JS，
+    视频由 AI 用代码逐帧渲染导出。没有任何第三方模板或剪辑软件参与。
+  </div>
+</div></footer>
+
+<script>
+const DATA = [{"n": "cd", "d": "切换目录（cd 显示当前，cd .. 上级，cd ~ 项目根）", "g": "文件 / 目录"}, {"n": "ls", "d": "列出目录 ls [路径]", "g": "文件 / 目录"}, {"n": "path", "d": "获取当前工作目录", "g": "文件 / 目录"}, {"n": "read", "d": "读取文本文件 read <文件名>", "g": "文件 / 目录"}, {"n": "write", "d": "写入文件（覆盖）write <文件名>|<内容>", "g": "文件 / 目录"}, {"n": "new", "d": "新建 new [file|dir] 名称 [后缀]", "g": "文件 / 目录"}, {"n": "del", "d": "删除 del [file|dir] 名称 [后缀]", "g": "文件 / 目录"}, {"n": "copy", "d": "复制文件 copy <源>|<目标>", "g": "文件 / 目录"}, {"n": "move", "d": "移动/重命名 move <源>|<目标>", "g": "文件 / 目录"}, {"n": "cpdir", "d": "递归复制目录 cpdir <源>|<目标>", "g": "文件 / 目录"}, {"n": "rename", "d": "批量改名 rename <正则>|<替换> [|目录]", "g": "文件 / 目录"}, {"n": "isfile", "d": "判断是否为文件 isfile <路径>", "g": "文件 / 目录"}, {"n": "isdir", "d": "判断是否为文件夹 isdir <路径>", "g": "文件 / 目录"}, {"n": "tree", "d": "目录树 tree [-a] [深度] [路径]（默认跳过 .git 等目录）", "g": "文件 / 目录"}, {"n": "find", "d": "按名字搜索 find <关键字>", "g": "文件 / 目录"}, {"n": "stat", "d": "查看文件信息 stat <路径>", "g": "文件 / 目录"}, {"n": "du", "d": "统计目录占用 du [路径]", "g": "文件 / 目录"}, {"n": "big", "d": "找最占空间的文件 big [数量] [目录]", "g": "文件 / 目录"}, {"n": "dup", "d": "找重复文件 dup [目录]", "g": "文件 / 目录"}, {"n": "recent", "d": "最近修改的文件 recent [数量] [目录]", "g": "文件 / 目录"}, {"n": "mkcd", "d": "建目录并进入 mkcd <目录名>", "g": "文件 / 目录"}, {"n": "touch", "d": "创建空文件或改时间 touch 文件 / touch -d <YYYY-MM-DD[ HH:MM]> 文件", "g": "文件 / 目录"}, {"n": "split", "d": "切分文件 split <文件> [每片MB]", "g": "文件 / 目录"}, {"n": "join", "d": "合并分片 join <原文件名>", "g": "文件 / 目录"}, {"n": "gen", "d": "生成测试文件 gen <大小如10M> <文件> / gen -t <行数> <文件>", "g": "文件 / 目录"}, {"n": "seq", "d": "打印数字序列 seq [起点] [步长] 终点", "g": "文件 / 目录"}, {"n": "trash", "d": "删除到回收站（可还原）trash <文件...>", "g": "文件 / 目录"}, {"n": "bak", "d": "备份当前目录 bak [备注]", "g": "文件 / 目录"}, {"n": "clean", "d": "清理缓存与临时文件 clean [-a]", "g": "文件 / 目录"}, {"n": "filetype", "d": "识别文件真实类型 filetype <文件>", "g": "文件 / 目录"}, {"n": "sizemap", "d": "体积排行图 sizemap [路径] [-n=12]", "g": "文件 / 目录"}, {"n": "zipinfo", "d": "查看压缩包内容 zipinfo <包.zip> [关键词]", "g": "文件 / 目录"}, {"n": "zip", "d": "压缩 zip <源>|<压缩包路径>", "g": "文件 / 目录"}, {"n": "unzip", "d": "解压 unzip <压缩包>[|目标目录]", "g": "文件 / 目录"}, {"n": "tar", "d": "打包 tar <源>|<包.tar.gz>", "g": "文件 / 目录"}, {"n": "untar", "d": "解包 untar <包>|<目录>", "g": "文件 / 目录"}, {"n": "diffdir", "d": "比较两个目录的差异 diffdir <目录A> <目录B>", "g": "文件 / 目录"}, {"n": "renbatch", "d": "批量重命名（默认只预览）renbatch <目录> <旧> <新> [-apply]", "g": "文件 / 目录"}, {"n": "start", "d": "启动文件或文件夹 start <名字.后缀>（-new 先建再开）", "g": "文件 / 目录"}, {"n": "grep", "d": "按内容搜索 grep [-i] <关键字> [路径]", "g": "文本 / 编码"}, {"n": "head", "d": "查看文件开头 head <文件> [行数]", "g": "文本 / 编码"}, {"n": "tail", "d": "查看文件结尾 tail <文件> [行数] [-f]", "g": "文本 / 编码"}, {"n": "wc", "d": "统计文件行/词/字符/字节 wc <文件>", "g": "文本 / 编码"}, {"n": "less", "d": "分页查看 less <文件>", "g": "文本 / 编码"}, {"n": "diff", "d": "比较两个文件 diff <A>|<B>", "g": "文本 / 编码"}, {"n": "sort", "d": "排序文件行 sort <文件> [-r] [-n] [-u]", "g": "文本 / 编码"}, {"n": "uniq", "d": "去重输出 uniq <文件>", "g": "文本 / 编码"}, {"n": "replace", "d": "批量替换文本 replace <文件>|<旧>|<新>", "g": "文本 / 编码"}, {"n": "regex", "d": "测试正则 regex <正则>|<文本>", "g": "文本 / 编码"}, {"n": "slice", "d": "截取文件片段 slice <文件> <起> <止> [-l 按行]", "g": "文本 / 编码"}, {"n": "hexfind", "d": "在文件里搜十六进制字节 hexfind <文件> <DE AD BE EF>", "g": "文本 / 编码"}, {"n": "merge", "d": "把多个分片合成一个文件 merge <输出> <分片...>", "g": "文本 / 编码"}, {"n": "wrap", "d": "按宽度折行 wrap <文件> <宽度> / 管道：echo ... | wrap 20", "g": "文本 / 编码"}, {"n": "bom", "d": "检测/去除 UTF-8 BOM bom <文件...> [-rm]", "g": "文本 / 编码"}, {"n": "fits", "d": "文件大小换算 fits <数值+单位 或 字节数>", "g": "文本 / 编码"}, {"n": "table", "d": "把 CSV 打成对齐表格 table <文件.csv> [-n=条数]", "g": "文本 / 编码"}, {"n": "ext", "d": "统计目录里各扩展名占比 ext [目录]", "g": "文本 / 编码"}, {"n": "crlf", "d": "换行符转换 crlf <文件或目录...> [-to=lf|crlf]", "g": "文本 / 编码"}, {"n": "enc", "d": "检测/转换文本编码 enc <文件或目录...> [-to=utf8|gbk]", "g": "文本 / 编码"}, {"n": "words", "d": "统计文本字数与高频词 words <文件>", "g": "文本 / 编码"}, {"n": "md2html", "d": "Markdown 转 HTML md2html <文件.md> [输出.html]", "g": "文本 / 编码"}, {"n": "csv", "d": "表格化查看 csv <文件> [行数]", "g": "文本 / 编码"}, {"n": "csv2json", "d": "CSV 转 JSON csv2json <文件.csv> [输出.json]", "g": "文本 / 编码"}, {"n": "json2csv", "d": "JSON 转 CSV json2csv <文件.json> [输出.csv]", "g": "文本 / 编码"}, {"n": "json", "d": "格式化/校验 JSON json [-m] <文件|文本>", "g": "文本 / 编码"}, {"n": "jsonq", "d": "取 JSON 里的值 jsonq <文件.json> <路径 如 a.b.0.c>", "g": "文本 / 编码"}, {"n": "xml", "d": "格式化 XML xml <文件.xml> [-inplace]", "g": "文本 / 编码"}, {"n": "ini", "d": "查看/筛选 ini 配置 ini <文件.ini> [节] [键]", "g": "文本 / 编码"}, {"n": "b64", "d": "Base64 编码/解码 b64 [-d] <文本|文件>", "g": "文本 / 编码"}, {"n": "url", "d": "URL 编码/解码 url [-d] <文本>", "g": "文本 / 编码"}, {"n": "hash", "d": "计算文件校验值 hash <路径> [md5|sha1|sha256]", "g": "文本 / 编码"}, {"n": "crc32", "d": "计算 CRC32 校验值 crc32 <文件...>", "g": "文本 / 编码"}, {"n": "hexdump", "d": "十六进制查看 hexdump <文件> [字节数]", "g": "文本 / 编码"}, {"n": "hex2bin", "d": "十六进制转二进制 hex2bin <hex字符串|文件.hex> <输出文件>", "g": "文本 / 编码"}, {"n": "ascii", "d": "ASCII 码查询 ascii <数字|字符>", "g": "文本 / 编码"}, {"n": "ord", "d": "字符编码 ord <字符> [-bin|-oct|-dec|-hex|-diy=<2-36>] / ord -num <码值> 反查字符", "g": "文本 / 编码"}, {"n": "uni", "d": "查字符的 Unicode 信息 uni <字符>", "g": "文本 / 编码"}, {"n": "b36", "d": "Base36 编解码 b36 <数字或字符串> [-d]", "g": "文本 / 编码"}, {"n": "jwt", "d": "解析 JWT（不校验签名）jwt <token>", "g": "文本 / 编码"}, {"n": "dotenv", "d": "查看 .env 配置 dotenv [文件路径]", "g": "文本 / 编码"}, {"n": "sys", "d": "查看系统信息（内存、CPU、终端尺寸）", "g": "系统 / 硬件"}, {"n": "ps", "d": "查看进程列表 ps [数量]", "g": "系统 / 硬件"}, {"n": "kill", "d": "结束进程 kill <PID|进程名>（会先确认）", "g": "系统 / 硬件"}, {"n": "pstree", "d": "进程树 pstree [PID|名称]", "g": "系统 / 硬件"}, {"n": "svc", "d": "查看 Windows 服务 svc [名字]", "g": "系统 / 硬件"}, {"n": "driver", "d": "列出系统驱动 driver [关键词]", "g": "系统 / 硬件"}, {"n": "event", "d": "查看最近系统事件 event [条数]", "g": "系统 / 硬件"}, {"n": "cpu", "d": "查看 CPU 型号/核心/实时占用 cpu", "g": "系统 / 硬件"}, {"n": "mem", "d": "查看内存占用详情与大户进程 mem [进程数]", "g": "系统 / 硬件"}, {"n": "disk", "d": "查看各磁盘剩余空间", "g": "系统 / 硬件"}, {"n": "disks", "d": "物理磁盘与分区 disks", "g": "系统 / 硬件"}, {"n": "gpu", "d": "显卡详细信息 gpu", "g": "系统 / 硬件"}, {"n": "ram", "d": "内存条规格 ram", "g": "系统 / 硬件"}, {"n": "cpuinfo", "d": "CPU 详细规格 cpuinfo", "g": "系统 / 硬件"}, {"n": "serials", "d": "本机序列号（主板/BIOS/整机）serials", "g": "系统 / 硬件"}, {"n": "battery", "d": "查看电池电量与供电状态", "g": "系统 / 硬件"}, {"n": "power", "d": "查看电源计划 power", "g": "系统 / 硬件"}, {"n": "session", "d": "当前登录会话 session", "g": "系统 / 硬件"}, {"n": "hw", "d": "硬件概览（CPU/主板/显卡/内存）hw", "g": "系统 / 硬件"}, {"n": "usb", "d": "列出 USB 设备 usb", "g": "系统 / 硬件"}, {"n": "wallpaper", "d": "设置壁纸 wallpaper [图片路径]", "g": "系统 / 硬件"}, {"n": "theme", "d": "切换配色 theme [名字]", "g": "系统 / 硬件"}, {"n": "screen", "d": "显示模式（分辨率/刷新率/位深）screen", "g": "系统 / 硬件"}, {"n": "fonts", "d": "列出已安装字体 fonts [关键词]", "g": "系统 / 硬件"}, {"n": "bright", "d": "调节屏幕亮度 bright [0-100]", "g": "系统 / 硬件"}, {"n": "dark", "d": "切换深色/浅色模式 dark [on|off]", "g": "系统 / 硬件"}, {"n": "dpi", "d": "系统 DPI 缩放比例 dpi", "g": "系统 / 硬件"}, {"n": "lock", "d": "立即锁屏 lock / lock -n 只演示不锁", "g": "系统 / 硬件"}, {"n": "task", "d": "列出计划任务 task [关键词]", "g": "系统 / 硬件"}, {"n": "startup", "d": "列出开机启动项", "g": "系统 / 硬件"}, {"n": "printer", "d": "列出打印机 printer", "g": "系统 / 硬件"}, {"n": "clip", "d": "剪贴板 clip [要写入的文本]", "g": "系统 / 硬件"}, {"n": "beep", "d": "蜂鸣提示 beep [频率] [毫秒]", "g": "系统 / 硬件"}, {"n": "shot", "d": "全屏截图 shot [文件名]", "g": "系统 / 硬件"}, {"n": "syssnap", "d": "系统一屏快照 syssnap", "g": "系统 / 硬件"}, {"n": "crashdump", "d": "查看崩溃转储 crashdump [-o]", "g": "系统 / 硬件"}, {"n": "kb", "d": "键盘布局 kb", "g": "系统 / 硬件"}, {"n": "bench", "d": "磁盘读写测速 bench [MB]", "g": "系统 / 硬件"}, {"n": "proc", "d": "进程详情 proc <进程名或PID>", "g": "系统 / 硬件"}, {"n": "env", "d": "查看环境变量 env [关键字]", "g": "系统 / 硬件"}, {"n": "which", "d": "查找命令位置 which <命令>", "g": "系统 / 硬件"}, {"n": "whoami", "d": "我是谁 whoami", "g": "系统 / 硬件"}, {"n": "ip", "d": "查看本机 IP / 主机名 / MAC", "g": "网络"}, {"n": "ping", "d": "TCP 探测 ping <主机> [端口]（本机地址不给端口就自动挑在听的端口）", "g": "网络"}, {"n": "icmp", "d": "ICMP 回显 ping icmp <主机> [次数]（真 ping，带 TTL）", "g": "网络"}, {"n": "tracert", "d": "路由追踪 tracert <主机> [最大跳数]", "g": "网络"}, {"n": "dns", "d": "域名解析 dns <域名|IP> / dns -flush 清缓存", "g": "网络"}, {"n": "ns", "d": "查 DNS 记录 ns <域名> [A|MX|TXT|NS|CNAME]", "g": "网络"}, {"n": "arp", "d": "查看 ARP 表（局域网已知设备的 IP↔MAC）", "g": "网络"}, {"n": "route", "d": "查看路由表（目标/掩码/网关/跃点）", "g": "网络"}, {"n": "net", "d": "网卡状态与流量 net", "g": "网络"}, {"n": "wifi", "d": "查看当前 Wi-Fi 连接 wifi", "g": "网络"}, {"n": "pubip", "d": "查询公网 IP 与归属地 pubip", "g": "网络"}, {"n": "speed", "d": "下载测速 speed [网址]", "g": "网络"}, {"n": "mtu", "d": "探测路径 MTU mtu <主机>", "g": "网络"}, {"n": "wol", "d": "局域网唤醒（魔术包）wol <MAC地址> [-b=广播地址]", "g": "网络"}, {"n": "ntp", "d": "用 SNTP 校时并显示偏差 ntp", "g": "网络"}, {"n": "proxy", "d": "查看或设置系统代理 proxy [网址|off]", "g": "网络"}, {"n": "proxycheck", "d": "检查代理设置 proxycheck", "g": "网络"}, {"n": "port", "d": "查端口占用 port [端口|-a 全看|-s 只看应用程序]", "g": "网络"}, {"n": "portpid", "d": "端口占用明细 portpid [端口]", "g": "网络"}, {"n": "scan", "d": "扫描局域网 scan [-h] [前缀|范围] [端口...]（-h 只看计划不发包）", "g": "网络"}, {"n": "ssl", "d": "查看 HTTPS 证书 ssl <域名> [端口]", "g": "网络"}, {"n": "http", "d": "发 GET 请求 http <网址>", "g": "网络"}, {"n": "download", "d": "下载文件 download <网址> [保存名]（网址可带引号）", "g": "网络"}, {"n": "headers", "d": "查看网页响应头 headers <网址>", "g": "网络"}, {"n": "serve", "d": "发布文件/目录到网页 serve 源 [自定义网址] [-url=/自定义] [-type=replace|append|new|del] [-port=N] [-bg] / serve list / serve stop（自定义网址不能与已有发布重复；-bg 后台常驻；目录页为 GitHub 风格）", "g": "网络"}, {"n": "fw", "d": "查看防火墙三档状态 fw", "g": "网络"}, {"n": "netdiag", "d": "网络一键体检 netdiag", "g": "网络"}, {"n": "ipv6", "d": "IPv6 地址与连通性 ipv6", "g": "网络"}, {"n": "ipinfo", "d": "查询 IP/域名归属 ipinfo <IP或域名>", "g": "网络"}, {"n": "hosts", "d": "查看 hosts / hosts add <IP> <域名>", "g": "网络"}, {"n": "ipcalc", "d": "算网段细节 ipcalc <IP/掩码 如 192.168.1.10/24>", "g": "网络"}, {"n": "time", "d": "获取当前时间", "g": "时间 / 计算"}, {"n": "cal", "d": "打印日历 cal [月] [年]", "g": "时间 / 计算"}, {"n": "num", "d": "进制互转 num <数字>", "g": "时间 / 计算"}, {"n": "ts", "d": "时间戳转换 ts <秒|now>", "g": "时间 / 计算"}, {"n": "uptime", "d": "查看开机时长", "g": "时间 / 计算"}, {"n": "timer", "d": "计时器 timer [start|stop|reset]", "g": "时间 / 计算"}, {"n": "calc", "d": "计算表达式 calc <表达式>（支持 sqrt/sin/log 等）", "g": "时间 / 计算"}, {"n": "unit", "d": "单位换算 unit <数量> <原单位> <目标单位>", "g": "时间 / 计算"}, {"n": "pct", "d": "百分比计算 pct <数值> <总数> [-chg]", "g": "时间 / 计算"}, {"n": "bmi", "d": "BMI 计算 bmi <体重kg> <身高cm>", "g": "时间 / 计算"}, {"n": "tip", "d": "小费与分账 tip <金额> <小费率%> [人数]", "g": "时间 / 计算"}, {"n": "loan", "d": "房贷/贷款计算 loan <本金元> <年利率%> <年数> [-bj]", "g": "时间 / 计算"}, {"n": "tax", "d": "个税速算 tax <月收入> [-k=专项扣除]", "g": "时间 / 计算"}, {"n": "compound", "d": "复利/定投 compound <本金> <年利率%> <年数> [-m=每月投入]", "g": "时间 / 计算"}, {"n": "age", "d": "算年龄/日期间隔 age <生日> [截止日期]", "g": "时间 / 计算"}, {"n": "zodiac", "d": "星座/生肖/干支 zodiac <日期>", "g": "时间 / 计算"}, {"n": "weeks", "d": "周数信息 weeks [日期]", "g": "时间 / 计算"}, {"n": "days", "d": "日期差 days <日期> [另一日期]", "g": "时间 / 计算"}, {"n": "rand", "d": "随机数 rand [上限] 或 rand <下限> <上限>", "g": "时间 / 计算"}, {"n": "uuid", "d": "生成 UUID uuid [数量]", "g": "时间 / 计算"}, {"n": "subnet", "d": "子网计算器 subnet <IP/掩码 或 IP 掩码>", "g": "时间 / 计算"}, {"n": "matrix", "d": "矩阵运算 matrix t|det|mul|add|sub \"1 2; 3 4\" [\"...\"]", "g": "时间 / 计算"}, {"n": "prime", "d": "质数判断/分解 prime <数字> | prime -n=20 | prime -r=100", "g": "时间 / 计算"}, {"n": "tz", "d": "查看系统时区 tz", "g": "时间 / 计算"}, {"n": "cron", "d": "解析 cron 并算下次触发 cron \"*/5 9 * * 1-5\"", "g": "时间 / 计算"}, {"n": "date", "d": "看日期时间 date [-f=格式]", "g": "时间 / 计算"}, {"n": "note", "d": "速记本 note / note add 内容 / note del N / note clear", "g": "日常 / 工具"}, {"n": "todo", "d": "待办清单 todo [add|done|del|clear]", "g": "日常 / 工具"}, {"n": "weather", "d": "查天气 weather [城市]（默认绍兴）", "g": "日常 / 工具"}, {"n": "pass", "d": "生成随机密码 pass [长度] [数量]", "g": "日常 / 工具"}, {"n": "log", "d": "会话日志 log start [文件名] / stop / status", "g": "日常 / 工具"}, {"n": "export", "d": "导出命令历史 export <文件.md>", "g": "日常 / 工具"}, {"n": "watch", "d": "定时重复执行 watch <秒> <命令>", "g": "日常 / 工具"}, {"n": "db", "d": "执行 SQL db <数据库>|<SQL>", "g": "日常 / 工具"}, {"n": "img", "d": "查看图片尺寸与格式 img <图片...>", "g": "日常 / 工具"}, {"n": "run", "d": "执行系统命令 run [-y] <命令行>（真实执行；删文件/格式化/关机等要 -y 确认）", "g": "日常 / 工具"}, {"n": "open", "d": "用系统默认程序打开 open <路径>", "g": "日常 / 工具"}, {"n": "chcp", "d": "更改控制台编码 chcp <数字>", "g": "日常 / 工具"}, {"n": "ver", "d": "查看版本 ver / ver --history 看版本变迁", "g": "日常 / 工具"}, {"n": "about", "d": "关于控制台 about", "g": "日常 / 工具"}, {"n": "history", "d": "查看历史命令 history [数量]", "g": "日常 / 工具"}, {"n": "help", "d": "显示帮助，help <命令> 查看单条用法", "g": "日常 / 工具"}, {"n": "exit", "d": "退出 Unknown", "g": "日常 / 工具"}, {"n": "cls", "d": "清屏", "g": "日常 / 工具"}, {"n": "say", "d": "输出文本（支持 \\n \\t \\\\ 转义）", "g": "日常 / 工具"}, {"n": "echo", "d": "同 say", "g": "日常 / 工具"}, {"n": "case", "d": "命名风格转换 case <文本> -style=camel|snake|kebab|pascal|upper|lower", "g": "日常 / 工具"}, {"n": "num2cn", "d": "数字转中文大写金额 num2cn 1234.56", "g": "日常 / 工具"}, {"n": "cn2num", "d": "中文大写转数字 cn2num 壹佰贰拾叁", "g": "日常 / 工具"}, {"n": "roman", "d": "罗马数字互转 roman 1994 / roman MCMXCIV", "g": "日常 / 工具"}, {"n": "base", "d": "进制转换 base <数值> [--from=2|8|10|16] [-to=...]", "g": "日常 / 工具"}, {"n": "temp", "d": "读主板温度（WMI，部分机器不支持）temp", "g": "日常 / 工具"}, {"n": "share", "d": "本机网络共享 share", "g": "日常 / 工具"}, {"n": "lang", "d": "系统语言与区域 lang", "g": "日常 / 工具"}, {"n": "chart", "d": "CSV 数据画成柱状图 chart <文件.csv> [列号]", "g": "日常 / 工具"}, {"n": "app", "d": "列出已安装程序 app [关键词]", "g": "日常 / 工具"}, {"n": "recycle", "d": "查看回收站 recycle / 清空 recycle -empty", "g": "日常 / 工具"}, {"n": "morse", "d": "文本和摩斯电码互转 morse <文字> / morse -d \"... --- ...\"", "g": "日常 / 工具"}, {"n": "banner", "d": "把文字打成横幅 banner <文字>", "g": "日常 / 工具"}, {"n": "function", "d": "自定义函数 function <名>(参数) {命令; 命令} / list 列表 / export <名|all|xx.json -export-function=名> 导出 / import [文件] 导入 / -d <名> 删除", "g": "日常 / 工具"}, {"n": "cfg", "d": "配置持久化 cfg [键=值...] / cfg -reset（city 默认天气城市、timeout 网络超时）", "g": "日常 / 工具"}, {"n": "uks", "d": "脚本语法速查 uks [关键字]", "g": "日常 / 工具"}, {"n": "plugin", "d": "扩展管理 plugin list/import/new/export/del/auto", "g": "扩展"}, {"n": "alias", "d": "管理别名 alias / alias 名=命令 [参数...] / alias -d 名（可带参数，串多条用 function）", "g": "别名"}];
+const GROUP_ORDER = ["文件 / 目录","文本 / 编码","系统 / 硬件","网络","时间 / 计算","日常 / 工具","其他命令"];
+const tabs = document.getElementById('tabs');
+const list = document.getElementById('list');
+const empty = document.getElementById('empty');
+const q = document.getElementById('q');
+let curGroup = '全部';
+
+function go(sel){ document.querySelector(sel).scrollIntoView({behavior:'smooth'}); }
+
+function buildTabs(){
+  const counts = {};
+  DATA.forEach(c => counts[c.g] = (counts[c.g]||0)+1);
+  const groups = ['全部', ...GROUP_ORDER.filter(g => counts[g])];
+  tabs.innerHTML = groups.map(g => {
+    const n = g === '全部' ? DATA.length : counts[g];
+    return `<button class="tab ${g===curGroup?'on':''}" data-g="${g}">${g} <span style="opacity:.6">${n}</span></button>`;
+  }).join('');
+  tabs.querySelectorAll('.tab').forEach(b => b.onclick = () => { curGroup = b.dataset.g; buildTabs(); render(); });
+}
+
+function esc(s){
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function render(){
+  const kw = q.value.trim().toLowerCase();
+  const rows = DATA.filter(c =>
+    (curGroup === '全部' || c.g === curGroup) &&
+    (!kw || c.n.toLowerCase().includes(kw) || c.d.toLowerCase().includes(kw)));
+  list.innerHTML = rows.map(c =>
+    `<div class="row"><div class="name">${c.n}</div><div class="desc">${esc(c.d)}</div></div>`).join('');
+  empty.style.display = rows.length ? 'none' : 'block';
+}
+
+q.addEventListener('input', render);
+buildTabs(); render();
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => { e.preventDefault(); go(a.getAttribute('href')); });
+});
+
+/* 校验值一键复制 */
+const cpy = document.getElementById('copysha');
+if (cpy) cpy.addEventListener('click', async () => {
+  const t = document.getElementById('sha').textContent.trim();
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) {
+    const r = document.createRange(); r.selectNodeContents(document.getElementById('sha'));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    document.execCommand('copy'); s.removeAllRanges();
+  }
+  const old = cpy.textContent; cpy.textContent = '已复制'; setTimeout(() => cpy.textContent = old, 1400);
+});
+</script>
+</body>
+</html>
