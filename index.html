@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unknown 2.28.1 · 一个由 AI 写的命令行控制台</title>
+<title>Unknown 2.28.2 · 一个由 AI 写的命令行控制台</title>
 <link rel="icon" href="favicon.ico" type="image/x-icon">
 <meta name="description" content="Unknown 命令行控制台：217 条命令，纯 Python 标准库，一个 exe 双击就跑。文件、文本、系统、网络、时间、生活计算都有。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Unknown 2.28.1 · 一个由 AI 写的命令行控制台">
+<meta property="og:title" content="Unknown 2.28.2 · 一个由 AI 写的命令行控制台">
 <meta property="og:description" content="217 条命令，纯标准库，一个 exe 就走；命令由 AI 一条条写出来。">
 <meta property="og:image" content="https://janasky.github.io/Unknown-site/cover.png">
 <meta property="og:url" content="https://janasky.github.io/Unknown-site/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Unknown 2.28.1 · 命令行控制台">
+<meta name="twitter:title" content="Unknown 2.28.2 · 命令行控制台">
 <meta name="twitter:description" content="217 条命令，纯标准库，一个 exe 就走。">
 <meta name="twitter:image" content="https://janasky.github.io/Unknown-site/cover.png">
 <style>
@@ -135,7 +135,7 @@
 <header><div class="wrap bar">
   <span class="dot"></span>
   <span class="brand">UNKNOWN</span>
-  <span class="tag">Unknown / 2.28.1</span>
+  <span class="tag">Unknown / 2.28.2</span>
   <nav>
     <a href="#what">是什么</a><a href="#shots">截图</a><a href="#cmds">命令</a>
     <a href="#time">版本线</a><a href="#start">上手</a>
@@ -160,13 +160,13 @@
   </p>
   <div class="btns">
     <button class="btn primary" onclick="go('#cmds')">看看它能干什么 →</button>
-    <a class="btn dl" href="https://github.com/janasky/Unknown-site/releases/download/site-2.28.1/Unknown-2.28.1.exe" download="Unknown.exe">⬇ 下载 exe <span style="opacity:.65">10.4 MB</span></a>
+    <a class="btn dl" href="https://github.com/janasky/Unknown-site/releases/download/site-2.28.2/Unknown-2.28.2.exe" download="Unknown.exe">⬇ 下载 exe <span style="opacity:.65">10.4 MB</span></a>
     <button class="btn" onclick="go('#start')">怎么跑起来</button>
   </div>
   <div class="stats">
     <div class="stat"><b>217</b><span>COMMANDS</span></div>
     <div class="stat"><b>13</b><span>ALIASES</span></div>
-    <div class="stat"><b>148</b><span>VERSIONS</span></div>
+    <div class="stat"><b>149</b><span>VERSIONS</span></div>
     <div class="stat"><b>0</b><span>DEPENDENCIES</span></div>
   </div>
 </div>
@@ -224,7 +224,7 @@
 
 <section id="time"><div class="wrap">
   <p class="eyebrow">VERSION LINE</p>
-  <h2>从 1.0 到 2.28.1，148 个版本点</h2>
+  <h2>从 1.0 到 2.28.2，149 个版本点</h2>
   <p style="color:#8b929b;font-size:13px;margin:-4px 0 18px 2px">版本号 x.y.z：<b style="color:#3ddbd9">x+1</b> 大版本更新 · <b style="color:#3ddbd9">y+1</b> 大内容更新 · <b style="color:#3ddbd9">z+1</b> 小修或少量命令</p>
   <div class="tl">
     <div><div class="v">1.0</div><div class="t">起步</div>
@@ -241,12 +241,12 @@
       <div class="s">文件类型嗅探、.env 查看、崩溃转储、端口明细、体积图、系统快照、代理体检；help 改为分组，增加 about。</div></div>
     <div><div class="v">2.1.0</div><div class="t">自定义网址</div>
       <div class="s">serve 可以自己指定网址路径，重复的路径直接拒绝；新增 morse、banner、ipcalc、matrix、prime、cron 六条命令。</div></div>
-    <div><div class="v">2.2.0 – 2.28.1</div><div class="t">命令自己造</div>
+    <div><div class="v">2.2.0 – 2.28.2</div><div class="t">命令自己造</div>
       <div class="s">alias 可以带参数，新增 function 命令把一串命令收成一个函数，靠 .unknown_func 存盘；2.2.1 起可写 <code>hello(who) {…}</code>，括号里声明参数名、花括号内分号不被拆开；2.2.2 起 morse 遇到中文会提示改用拼音；2.2.3 起新增 ord 查字符编码；2.2.4 起 function 能导出成 function.json 再导入；2.2.5 起 ord -num 可反查码值对应的字符；2.2.6 起能从别人的 json 里只挑一个函数导出。</div></div>
       <div><div class="v">2.3.0</div><div class="t">串起来用</div>
       <div class="s">新增管道 <code>a | b</code>，把上一条的输出直接喂给 grep / head / tail / wc / sort / uniq / words；新增 <code>cfg</code> 把默认城市、网络超时存进 .unknown_cfg，重启也记得；<code>run</code> 碰删除、格式化、关机这类命令要加 <code>-y</code> 才真执行；官网下载区多了 SHA-256 校验值。</div></div>
-      <div><div class="v">2.28.1</div><div class="t">脚本像门小语言</div>
-      <div class="s"><code>.uks</code> 现在能算能判断：<code>set</code> 存变量、<code>let n = $a + 3 * 2</code> 真的算数、<code>set x = (ls)</code> 把命令输出抓回来、<code>foreach f in (ls) { … }</code> 逐条处理（也能 <code>foreach f in (call 函数)</code>）、<code>loop { … break }</code> 无限循环、<code>try / catch</code> 接住报错、<code>if / else if / else</code> 多分支；字符串还有 <code>len / upper / lower / sub / rep / cat</code>；还能 <code>func 名字(参数) { … }</code> 自己写函数、<code>return</code> 返值、<code>call</code> 调用，变量名参数名都可以直接用中文；条件能用 <code>且 / 或</code>（and / or）连起来并套括号、能 <code>不 / not / !</code> 取反、能用 <code>in</code> 判断包含，函数参数可带默认值 <code>b = 5</code>，<code>foreach i in 1..5</code> 直接数范围，循环里自带 <code>$序号</code>，脚本还能接命令行参数 <code>$arg1</code>，<code>set x = (call 函数 1 2)</code> 直接接返回值，<code>import 别的.uks</code> 借别人写好的函数；新增 <code>uks</code> 命令随时查语法；<code>download</code> 的网址可以带引号，只给网址就按原名存（217 条命令、347 条用例一键回归）</div></div>
+      <div><div class="v">2.28.2</div><div class="t">脚本像门小语言</div>
+      <div class="s"><code>.uks</code> 现在能算能判断：<code>set</code> 存变量、<code>let n = $a + 3 * 2</code> 真的算数、<code>set x = (ls)</code> 把命令输出抓回来、<code>foreach f in (ls) { … }</code> 逐条处理（也能 <code>foreach f in (call 函数)</code>）、<code>loop { … break }</code> 无限循环、<code>try / catch</code> 接住报错、<code>if / else if / else</code> 多分支；字符串还有 <code>len / upper / lower / sub / rep / cat</code>；还能 <code>func 名字(参数) { … }</code> 自己写函数、<code>return</code> 返值、<code>call</code> 调用，变量名参数名都可以直接用中文；条件能用 <code>且 / 或</code>（and / or）连起来并套括号、能 <code>不 / not / !</code> 取反、能用 <code>in</code> 判断包含，函数参数可带默认值 <code>b = 5</code>，<code>foreach i in 1..5</code> 直接数范围，循环里自带 <code>$序号</code>，脚本还能接命令行参数 <code>$arg1</code>，<code>set x = (call 函数 1 2)</code> 直接接返回值，<code>import 别的.uks</code> 借别人写好的函数；新增 <code>uks</code> 命令随时查语法；<code>download</code> 的网址可以带引号，只给网址就按原名存（217 条命令、349 条用例一键回归）</div></div>
   </div>
 </div></section>
 
@@ -285,11 +285,11 @@
         <div class="n">Unknown.exe <span class="pick rec">推荐 · 单文件</span></div>
         <div class="m">10.4 MB · Windows 10 / 11 · 免安装，双击直接用<br>
           一个文件搞定，不需要装 Python，也不写注册表；想带走就拷这一个文件。<br>
-          <span class="shalab">SHA-256</span> <span class="sha" id="sha">1305dd75393a92c13ba78fbe6bd30c7c68166f1cce57c4373f066d1957e81960</span>
+          <span class="shalab">SHA-256</span> <span class="sha" id="sha">2be4471897e63254c8484e6a6a0dfdd220fd4b8b3da150e15e53cf0c30b0908d</span>
           <button class="cpy" id="copysha" type="button">复制</button>
         </div>
       </div>
-      <a class="btn dl" href="https://github.com/janasky/Unknown-site/releases/download/site-2.28.1/Unknown-2.28.1.exe" download="Unknown.exe">⬇ 下载 exe</a>
+      <a class="btn dl" href="https://github.com/janasky/Unknown-site/releases/download/site-2.28.2/Unknown-2.28.2.exe" download="Unknown.exe">⬇ 下载 exe</a>
     </div>
 
     <div class="dlbox">
@@ -299,17 +299,17 @@
           不用每次把自己解包一遍，热启动约 180ms（单文件约 750ms）；两个文件必须放一起，别把 exe 单独拖出来。
         </div>
       </div>
-      <a class="btn dl" href="https://github.com/janasky/Unknown-site/releases/download/site-2.28.1/Unknown-2.28.1-fast.zip" download="Unknown快启版.zip">⬇ 下载快启版</a>
+      <a class="btn dl" href="https://github.com/janasky/Unknown-site/releases/download/site-2.28.2/Unknown-2.28.2-fast.zip" download="Unknown快启版.zip">⬇ 下载快启版</a>
     </div>
 
     <div class="dlbox">
       <div>
         <div class="n">Unknown 源码包.zip <span class="pick any">要 Python 3.13</span></div>
-        <div class="m">158 KB · 只有 .uk 启动器和几个 py，改了代码立刻生效<br>
+        <div class="m">159 KB · 只有 .uk 启动器和几个 py，改了代码立刻生效<br>
           解压后 <code>python Unknown.uk</code> 就跑；想改命令、加命令，拿这个最方便。
         </div>
       </div>
-      <a class="btn dl" href="https://github.com/janasky/Unknown-site/releases/download/site-2.28.1/Unknown-2.28.1-src.zip" download="Unknown源码包.zip">⬇ 下载源码包</a>
+      <a class="btn dl" href="https://github.com/janasky/Unknown-site/releases/download/site-2.28.2/Unknown-2.28.2-src.zip" download="Unknown源码包.zip">⬇ 下载源码包</a>
     </div>
   </div>
   <pre><span class="c"># 1. 双击运行（推荐）</span>
@@ -338,7 +338,7 @@ serve stop          <span class="c"># 收工</span></pre>
   <div class="dlbox">
     <div>
       <div class="n">源码 <span class="pick any">git</span></div>
-      <div class="m">源码仓库是私有的，不对外开放；这个页面所在的 <code>Unknown-site</code> 仓库里只有页面和每一版的成品。<br>想看代码就下源码包：<code>Unknown-2.28.1-src.zip</code> 里是 <code>main.py</code> / <code>unknown_extra.py</code> / <code>unknown_lineedit.py</code> / <code>unknown_core.py</code> 全套，解压后 <code>python Unknown.uk</code> 直接跑。
+      <div class="m">源码仓库是私有的，不对外开放；这个页面所在的 <code>Unknown-site</code> 仓库里只有页面和每一版的成品。<br>想看代码就下源码包：<code>Unknown-2.28.2-src.zip</code> 里是 <code>main.py</code> / <code>unknown_extra.py</code> / <code>unknown_lineedit.py</code> / <code>unknown_core.py</code> 全套，解压后 <code>python Unknown.uk</code> 直接跑。
       </div>
     </div>
     <a class="btn dl" href="https://github.com/janasky/Unknown-site" target="_blank" rel="noopener">打开站点仓库 ↗</a>
@@ -346,8 +346,8 @@ serve stop          <span class="c"># 收工</span></pre>
   <div class="dlbox">
     <div>
       <div class="n">Releases <span class="pick rec">每版一个</span></div>
-      <div class="m">每个版本一个 Release，附件是 <code>Unknown-2.28.1.exe</code>（单文件）、
-        <code>Unknown-2.28.1-fast.zip</code>（快启版）、<code>Unknown-2.28.1-src.zip</code>（源码包）和宣传片；
+      <div class="m">每个版本一个 Release，附件是 <code>Unknown-2.28.2.exe</code>（单文件）、
+        <code>Unknown-2.28.2-fast.zip</code>（快启版）、<code>Unknown-2.28.2-src.zip</code>（源码包）和宣传片；
         想回退老版本、或者只想拿某个版本的 exe，从这里取。<br>
         本页三个下载按钮直接指向这个公开仓库的 Release 附件，点了就下，不用登录。
       </div>
@@ -360,7 +360,7 @@ serve stop          <span class="c"># 收工</span></pre>
 <footer><div class="wrap">
   <div class="line">
     <span class="brand">UNKNOWN</span>
-    <span class="tag">2.28.1</span>
+    <span class="tag">2.28.2</span>
     <span class="ai">◆ 全站由 AI 生成</span>
     <a href="https://github.com/janasky/Unknown-site" target="_blank" rel="noopener" style="color:var(--dim)">源码仓库</a>
     <a href="https://github.com/janasky/Unknown-site/releases" target="_blank" rel="noopener" style="color:var(--dim)">Releases</a>
