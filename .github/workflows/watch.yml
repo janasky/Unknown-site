@@ -1,0 +1,27 @@
+name: 站点存活
+
+# 每天看一眼公网页面和最新一版的四个附件还在不在（附件删了 / Pages 抽风都会红）
+on:
+  schedule:
+    - cron: "0 20 * * *"     # UTC 20:00 = 北京时间 04:00
+  workflow_dispatch:
+
+jobs:
+  alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 首页 + 最新 Release 的附件
+        run: |
+          set -u
+          fail=0
+          check() {
+            code=$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 40 "$1")
+            echo "$code  $1"
+            if [ "$code" != "200" ]; then fail=1; fi
+          }
+          check "https://janasky.github.io/Unknown-site/"
+          check "https://github.com/janasky/Unknown-site/releases/latest"
+          urls=$(curl -s --max-time 40             https://api.github.com/repos/janasky/Unknown-site/releases/latest             | grep -o '"browser_download_url": *"[^"]*"' | cut -d'"' -f4)
+          if [ -z "$urls" ]; then echo "拿不到最新 Release 的附件列表"; exit 1; fi
+          echo "$urls" | while read -r u; do check "$u"; done
+          exit $fail
