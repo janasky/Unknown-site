@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 先看手册
+    url: https://janasky.github.io/Unknown-site/manual.html
+    about: 217 条命令的用法都在这里，先查一遍再提问
+  - name: 常见问题 / 怎么装
+    url: https://janasky.github.io/Unknown-site/
+    about: 下载、运行、SmartScreen 提示、离线包都在首页
