@@ -1,0 +1,63 @@
+name: 有问题 / 报错
+description: 某条命令报错、输出不对、或者程序起不来
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先跑一下这两条，把输出贴上来，比什么都快：
+
+        ```
+        ver
+        ver --check
+        ```
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: 控制台里 `ver` 第一行是什么就填什么
+      placeholder: Unknown 2.29.0
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: 你用的是哪个包
+      options:
+        - Unknown-x.y.z.exe（单文件）
+        - Unknown-x.y.z-fast.zip（文件夹版）
+        - 源码直接跑 python main.py
+        - 不确定
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: 系统
+      description: Windows 版本，以及是 PowerShell 还是 CMD 里跑的
+      placeholder: Windows 11 23H2 / Windows Terminal
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 怎么复现
+      description: 按顺序打过的命令，一条一行
+      placeholder: |
+        plugin import 示例插件.ukp
+        dice 6
+    validations:
+      required: true
+  - type: textarea
+    id: expect
+    attributes:
+      label: 你预期是什么，实际是什么
+      description: 有报错原文就整段贴，别只贴一半
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 其它线索（可留空）
+      description: 截图、`ver --history`、相关文件内容，能贴就贴
